@@ -1,0 +1,29 @@
+name: Docker images
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - minecraft-server-status
+          - minecraft-version-decoder
+          - slime-chunk-finder
+          - nether-portal-calculator
+          - minecraft-world-backup
+          - minecraft-xp-calculator
+    steps:
+      - name: Log in to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: echo "$DOCKERHUB_TOKEN" | docker login -u getmcraft --password-stdin
+      - name: Build and push
+        run: |
+          docker build -t "getmcraft/${{ matrix.image }}:latest" "https://gitlab.com/getmcraft/${{ matrix.image }}.git#main"
+          docker push "getmcraft/${{ matrix.image }}:latest"
